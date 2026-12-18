@@ -1,4 +1,4 @@
-name: Test Project Pulse
+name: SanuOS desktop tests
 on: [push, pull_request]
 permissions:
   contents: read
@@ -7,5 +7,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y python3-tk xvfb xauth
+      - run: sudo apt-get update && sudo apt-get install -y python3-tk python3-pyqt6 xvfb xauth
       - run: xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -v
+      - run: xvfb-run -a /usr/bin/python3 app/home.py --smoke
+      - run: node tests/layout.cjs
+      - run: sh -n image/first-login.sh

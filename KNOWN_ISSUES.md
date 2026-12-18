@@ -1,9 +1,9 @@
-# Known issues and blockers
+# Known issues
 
-- The ISO has not been built or booted. Windows in this workspace has no WSL distribution, Linux `live-build`, or QEMU executable.
-- The full automated suite did not finish in the initial attempt. The command was interrupted before results for every test were collected. No test-suite pass is claimed.
-- Hardware/RAM/storage inspection via Windows WMI was denied by the environment; those figures remain unknown.
-- `build.py` currently requires root on Debian 13 amd64 and writes the output in its temporary build directory. Reproducible artifact naming, checksum/report staging, and strong dependency checks need further work before claiming the build pipeline is complete.
-- Plasma startup, custom wallpaper application, launcher behavior, SDDM behavior, language/font rendering, BIOS/UEFI boot, and cgroup delegation have not been verified in a VM.
-- System Information and Project Pulse use Tk, not Qt/QML. Control Center integration is not implemented.
-- `git init` created repository metadata, but the sandbox and workspace have different Windows SIDs. Git refuses normal inspection due to dubious ownership. After initialization, the command execution service returned a setup-refresh error for even simple commands; no global Git safety configuration was changed.
+- The desktop has not yet booted as 0.2.0. A successful package test cannot establish working Plasma widgets.
+- The layout script assumes a single bottom panel with Plasma's icons-only task manager. Other layouts retain existing panels. Floating style, blur, icon rendering and dialog placement are controlled by Plasma and KWin.
+- SDDM may be skipped by the Debian Live automatic login. The animated splash runs during KDE startup. Early kernel boot branding remains future work.
+- Project Pulse and System Information still use Tk. Their window interiors do not automatically follow the Qt color scheme.
+- Home searches system-wide desktop files only. Quick settings delegates hardware controls to KDE. There is no AI assistant yet.
+- The live session is temporary. Copy important files to the host before powering down.
+- A failed build may leave a dist folder and /var/tmp/sanuos-* work tree. Preserve the logs and review the exact work directory before clearing any data.

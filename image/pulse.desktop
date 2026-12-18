@@ -3,6 +3,6 @@ Type=Application
 Name=Project Pulse
 Comment=Compare CPU profiles and track changes to source files
 Exec=/usr/bin/python3 /opt/sanuos/pulse.py
-Icon=utilities-system-monitor
+Icon=sanuos-pulse
 Terminal=false
 Categories=Development;Utility;

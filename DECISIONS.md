@@ -29,3 +29,11 @@
 
 - **Decision:** do not install/enable WSL or install virtualization tools on Windows for this step.
 - **Why:** host-level changes are outside the requested build action and no existing Debian VM is available. Use an isolated Debian 13 VM when provisioned.
+
+## ADR-006 — Ship Phase 2 as an independent live image
+
+Keep the known working 0.1.0 ISO. The 0.2.0 project uses a distinct folder, volume label and artifact name. Choose zstd level 5 and record actual resource use on the next build. The earlier freeze was not conclusively diagnosed.
+
+## ADR-007 — Extend Plasma and retain the KDE fallback
+
+The Home utility uses Qt 6. The layout script moves the existing task manager, preserving access to the KDE menu. Use the standard SDDM and lock-screen implementation and change artwork only. Never ask the user for credentials through Home. The first-login marker protects later choices. D-Bus success alone does not prove rendering.

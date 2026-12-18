@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 import tempfile
@@ -66,7 +67,11 @@ class TestPulse(unittest.TestCase):
         self.assertTrue((tree / "opt/sanuos/info.py").is_file())
         self.assertTrue((tree / "usr/share/wallpapers/SanuOS/wallpaper.svg").is_file())
         self.assertTrue((tree / "etc/xdg/autostart/sanuos-defaults.desktop").is_file())
-        self.assertEqual((tree / "usr/libexec/sanuos-first-login").stat().st_mode & 0o777, 0o755)
+        script = tree / "usr/libexec/sanuos-first-login"
+        self.assertTrue(script.read_bytes().startswith(b"#!/bin/sh\n"))
+        self.assertNotIn(b"\r", script.read_bytes())
+        if os.name == "posix":
+            self.assertEqual(script.stat().st_mode & 0o777, 0o755)
         self.assertTrue((tree / "usr/share/applications/sanuos-pulse.desktop").is_file())
         self.assertTrue((tree / "usr/share/applications/sanuos-info.desktop").is_file())
         self.assertIn("python3-tk", (self.root / "package-lists/sanuos.list.chroot").read_text())

@@ -5,6 +5,7 @@ systemd-sysv
 libpam-systemd
 dbus-user-session
 xorg
+xwayland
 kde-plasma-desktop
 plasma-workspace
 sddm
@@ -25,3 +26,12 @@ git
 build-essential
 nodejs
 npm
+procps
+python3-pyqt6
+libglib2.0-bin
+breeze
+kscreen
+qml6-module-qtquick
+qt6-image-formats-plugins
+libqt6svg6
+kate

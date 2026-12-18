@@ -44,7 +44,7 @@ def main():
     window.configure(bg="#f3f5ef")
     ttk.Label(window, text="SanuOS", font=("sans-serif", 25, "bold")).pack(
         anchor="w", padx=28, pady=(25, 0))
-    ttk.Label(window, text="DEVELOPER EDITION  /  0.1.0", font=("sans-serif", 10)).pack(
+    ttk.Label(window, text="DEVELOPER EDITION  /  0.2.0", font=("sans-serif", 10)).pack(
         anchor="w", padx=30, pady=(0, 20))
     rows = ttk.Frame(window, padding=(28, 0, 28, 20))
     rows.pack(fill="both", expand=True)

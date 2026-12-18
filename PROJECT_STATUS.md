@@ -1,38 +1,14 @@
-# SanuOS project status
+# Current status • 18 December 2026
 
-Updated: 2026-12-18
+## 0.1.0 reference
 
-## Current phase
+The user built and booted a Debian 13 amd64 live image in BIOS mode on Wayland. Seven automated checks passed in the supplied screenshot. The test reported 32 MiB of identical work. Average single-core use was about 99% normally and 25% in quota mode. The Windows ISO digest matched the build output.
 
-**Phase 1 — First bootable operating system (in progress).** The workspace has an existing Project Pulse prototype and a `live-build` recipe. Its previous recipe selected Xfce, contrary to the original KDE Plasma 6 requirement. This has been corrected in the package manifest. A bootable ISO has not been generated or verified, so Phase 1 and version 0.1.0 are not complete.
+SHA-256 of the reference ISO:
+e853e8b186b212781d3b7142678a3e1d026a88e4f8fb080a719546c12f64a591
 
-## Environment inspected
+The screenshots did not establish UEFI behavior, appearance, or persistence of user preferences across logouts.
 
-- Host: Windows (WMI host and storage queries denied by the environment).
-- Python 3.15 and Git are available.
-- WSL is not installed. Docker, Podman, QEMU, Rust, Cargo and CMake were not found on PATH.
-- No Debian build environment or virtual-machine boot tester is available through the current workspace.
-- Host changes such as enabling WSL/installing virtualization software are outside this task. Build and boot the image in a disposable Debian 13 amd64 VM when one is available.
+## 0.2.0 desktop candidate
 
-## Implemented in the workspace
-
-- Project Pulse: selected-project source scanning, SHA-256 fingerprinting, change diffing, compression-size and CPU/time comparison, isolated worker process, and Linux CPU-quota verification.
-- Read-only System Information application using the running system's Python platform APIs, `/proc/meminfo`, and filesystem usage.
-- Debian 13 `live-build` recipe, KDE Plasma/SDDM package selection, desktop entries, SanuOS SVG wallpaper and release identification.
-- Automated unit/integration tests for the worker, app staging, system-information data, and desktop packaging.
-
-## Acceptance state
-
-- [x] Debian 13 amd64 and KDE Plasma 6 selected and documented.
-- [x] SanuOS wallpaper source and original application entries included in the image staging.
-- [x] Developer tools selected in the image package manifest.
-- [x] Project Pulse and read-only system information sources present.
-- [ ] Full test suite passes in the current Windows environment.
-- [ ] Build environment validation passes on Debian 13 amd64 with live-build and dependencies installed.
-- [ ] ISO emitted with checksum and manifest.
-- [ ] ISO boots in a disposable VM; Plasma session, launcher entries, and apps verified.
-- [ ] Project Pulse's Linux cgroup-v2 quota test passes in the VM.
-
-## Verification performed
-
-Initial code review and package selection were performed. A first full test command was interrupted before completion; no full-suite pass is claimed. The ISO build and VM checks were not run because the host has no WSL/Linux environment, live-build, or QEMU. Git repository metadata was initialized, but SID ownership causes Git to refuse operations. Shortly after initialization the command execution helper stopped starting, so further tests and debugging are blocked in this session. See `KNOWN_ISSUES.md` and `NEXT_STEPS.md`.
+Source implementation and portable tests are available. The local Windows run passed 21 Python tests and the JavaScript panel simulation. The Qt window, actual Plasma layout, session splash, Debian build, ISO checks and VM boots still require Linux verification. The build script performs the Qt and shell checks before creating an image.

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=SanuOS Home
+GenericName=Launcher and desktop controls
+Comment=Search applications, change colors and open desktop settings
+Exec=/usr/bin/python3 /opt/sanuos/home.py
+Icon=sanuos-home
+Terminal=false
+Categories=Utility;System;
+Keywords=Launcher;Applications;Settings;SanuOS;Desktop;
+StartupWMClass=sanuos-home

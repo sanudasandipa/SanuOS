@@ -3,3 +3,6 @@ __pycache__/
 *.iso
 *.log
 .venv/
+dist/
+phase2-report-*.json
+sanuos-home.png

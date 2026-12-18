@@ -49,7 +49,7 @@ class Pulse:
         logo.create_polygon(37, 20, 26, 35, 2, 35, 12, 22, 26, 22, 30, 16, fill=WHITE)
         label(top, "SanuOS", 23, WHITE, True).pack(side="left")
         label(top, " /  Project Pulse", 20, "#b8d4ca").pack(side="left", padx=6)
-        label(top, "LINUX  /  0.1" if LINUX else "PORTABLE PREVIEW  /  0.1",
+        label(top, "LINUX  /  0.2" if LINUX else "PORTABLE PREVIEW  /  0.2",
               12, MINT, True, True).pack(side="right")
         main = tk.Frame(root, bg=PAPER)
         main.pack(fill="both", expand=True, padx=26, pady=18)
