@@ -35,7 +35,17 @@ assert.equal(menu.options.icon, "sanuos-home");
 assert.equal(all[1].items[0], tasks);
 assert.equal(all[1].alignment, "center");
 assert.equal(all[1].lengthMode, "fit");
-assert.equal(tasks.options.launchers.split(",")[0], "applications:sanuos-home.desktop");
+const pins = tasks.options.launchers;
+assert.ok(Array.isArray(pins), "Plasma must receive an array of separate application URLs");
+assert.deepEqual(Array.from(pins), [
+  "applications:sanuos-home.desktop",
+  "applications:org.kde.dolphin.desktop",
+  "applications:org.kde.konsole.desktop",
+  "applications:firefox-esr.desktop",
+  "applications:sanuos-pulse.desktop",
+  "applications:sanuos-info.desktop",
+  "applications:systemsettings.desktop"
+]);
 apply();
 assert.equal(all.length, 2);
 console.log("Panel model passed. Default, custom, empty and repeat cases checked.");

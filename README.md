@@ -1,56 +1,34 @@
-# SanuOS 0.2.0 • Afterglow
+# SanuOS Developer Edition 0.3.0
 
-A Debian 13 live desktop project for amd64, based on the SanuOS KDE 0.1.0 build. This is the **Phase 2 source kit**. Build and verify it on Linux before using it as a demo.
+A Debian 13 live desktop for amd64 with KDE Plasma 6, Afterglow artwork and three Qt 6 applications. Phase 3 focuses on resource monitoring and project analysis. This is a source release candidate. Keep the boot-tested 0.2.0 ISO for rollback.
 
-**Start with [NEXT_STEPS.md](NEXT_STEPS.md).** Keep the 0.1.0 ISO for comparison. The new archive extracts to its own directory, SanuOS-0.2.0.
+**[Build and boot instructions](NEXT_STEPS.md)** · [Verification checklist](TASKS.md) · [Known issues](KNOWN_ISSUES.md)
 
-## The desktop
+## Desktop tools
 
-- **SanuOS Home** is a Qt 6 application written in Python. Open it from the menu or dock. Search installed system applications by name, description or keyword. Arrow keys move the selection and Enter opens it. Ctrl+1 opens Applications, Ctrl+2 opens Quick settings, Ctrl+K focuses search, and Esc closes the window.
-- **Quick settings** switches KDE between Breeze Dark and Breeze Light, restores either wallpaper, and opens KDE Display, Sound, Network and System Settings. Project Pulse and System Information retain their existing Tk interfaces.
-- **Plasma layout** keeps the KDE menu and tray on top and moves the task manager into a centered bottom panel with pinned apps. It requests floating mode. KWin and the active theme determine visual effects. If the initial layout is unfamiliar, the script leaves it alone. Use the existing KDE launcher to find Home.
-- **Afterglow** is the original generated mountain wallpaper. The Phase 1 vector wallpaper is also packaged. New icons use the existing SanuOS mark and distinct pulse and information symbols.
-- **Session startup** uses a QML splash after Plasma starts. The SDDM and screen lock settings use the existing Breeze authentication screens. The live system may skip SDDM through auto-login. Firmware, GRUB and the early Plymouth boot animation stay unchanged.
+- **SanuOS Home** searches installed system applications and opens KDE controls. Use Ctrl+1 or Ctrl+2 to switch pages, Ctrl+K to search and Enter to open. The original KDE menu remains available. The dock now receives separate launcher URLs.
+- **System Information** plots CPU, RAM and root filesystem usage every two seconds. View network rates, swap, uptime and system details. Filter running processes by PID or name and sort by resident memory. Pause the charts, switch the window theme or export a resource snapshot.
+- **Project Pulse** compares Normal and Quiet using a generated 32 MiB sample or local source folder. Run one mode, run both in sequence or stop a scan. Edit files between scans to review changes. View or export the most recent 50 complete runs for the current selection.
 
-## Try Home before building
+## Interpreting the numbers
 
-In a graphical Debian 13 session open Konsole in this directory. The optional preview uses the builder's installed apps. Appearance buttons change the current account's settings. Use the headless test for a preview without changing settings.
+The monitor reads /proc on Linux. CPU is the busy fraction across all logical CPUs, counting idle and I/O wait as idle. The first CPU and network samples need a second reading. RAM usage is total minus available. Network rates sum interfaces other than loopback and can include virtual adapters. Root usage in a live session may represent an overlay. RSS can count shared pages in several processes.
 
-```bash
-sudo apt install python3-pyqt6 xvfb xauth
-xvfb-run -a /usr/bin/python3 app/home.py --smoke --capture
-```
+Pulse measures worker CPU time divided by elapsed time on **one core**. Short runs below 100 ms omit the percentage. On Linux the worker requests a transient systemd scope with a 25% CPU quota and verifies cpu.max. Windows uses approximate pauses. Both modes hash and compress the same input. Only matching fingerprints, input sizes and compressed sizes share a comparison. A partial scan preserves the last complete baseline.
 
-Open sanuos-home.png to inspect the launcher's actual rendering. For an interactive preview in the graphical VM use `/usr/bin/python3 app/home.py`. Run only the build steps from SSH. Preview-Windows.cmd opens the older portable Project Pulse utility.
-
-## How it works
-
-| Source | Responsibility |
-| --- | --- |
-| start.sh and phase2.py | Builder setup, unit tests, panel model, headless launcher capture, image checks and reports |
-| build.py | Debian live-build configuration, staging, checksum and input manifest |
-| image/first-login.sh | Per-user setup, wallpaper retries and Plasma D-Bus request |
-| image/layout.js | Native Plasma panel and widget placement |
-| image/Splash.qml | KDE session splash |
-| app/home_model.py | Desktop entry discovery, search and fixed control actions |
-| app/home.py | Qt window and keyboard interaction |
-| app/verify_live.py | Live boot, PyQt, Tk and resource quota checks |
-| tests/ | Packaging, scanner, UI, launcher and layout model tests |
-
-The search field only filters entries. It is never evaluated as a command. The app hands selected entries in /usr/share/applications to GIO. It ignores hidden or incompatible entries and skips user-defined shortcuts. Desktop settings use fixed commands without a shell. This build has no AI backend.
+Source files stay local. Pulse skips hidden paths, common build and dependency directories, symlinks and unsupported extensions. Files above 4 MiB trigger a partial result. The monitor reads short process names without command lines. JSON exports omit process lists, filenames, paths and file fingerprints. Session history clears on changing the target or exiting.
 
 ## Development
 
-Run `python -B -m unittest discover -s tests -v` on Windows with Python 3.12+ and Tk. On Debian use `xvfb-run -a python3 -m unittest discover -s tests -v`. Run `node tests/layout.cjs` to simulate a single stock panel, a repeat invocation, no panel and an unsupported layout. Only an actual boot can prove Plasma behavior.
+Debian uses python3-pyqt6. Windows previews accept PyQt6 or PySide6 Essentials with Python 3.12+. After installing a binding, open Preview-Windows.cmd. Linux readings and KDE actions require the live desktop. Use the Debian builder for the release.
 
-For future work see [CODEX-PHASE2.md](CODEX-PHASE2.md). The previous ISO is the rollback path. Keep it attached to a separate test VM or reattach it after shutting down the new VM. Changes made inside a live session disappear at reboot.
+```bash
+xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -v
+node tests/layout.cjs
+sh -n start.sh && sh -n image/first-login.sh
+for tool in home info pulse; do
+    xvfb-run -a /usr/bin/python3 app/$tool.py --smoke --capture || exit 1
+done
+```
 
-## References
-
-- [KDE Plasma scripting API](https://develop.kde.org/docs/plasma/scripting/api/)
-- [Debian Live Manual](https://live-team.pages.debian.net/live-manual/html/live-manual.en.html)
-- [Debian live-build configuration](https://manpages.debian.org/trixie/live-build/lb_config.1.en.html)
-- [Qt 6 Python bindings on Debian](https://packages.debian.org/trixie/python3-pyqt6)
-- [systemd resource controls](https://manpages.debian.org/trixie/systemd/systemd.resource-control.5.en.html)
-
-Credit Debian, the Linux kernel, KDE Plasma, Qt, PyQt and the programs packaged in the live system when presenting this project. Check the individual software licenses before distributing images.
+The build uses Debian live-build, KDE, Linux, systemd, Qt and Python. Review upstream licenses before redistribution. The live session has no disk installer. See [architecture decisions](DECISIONS.md) and the [roadmap](ROADMAP.md).

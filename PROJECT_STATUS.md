@@ -1,14 +1,11 @@
-# Current status • 18 December 2026
+# SanuOS build status · 18 December 2026
 
-## 0.1.0 reference
+## Phase 3 · 0.3.0 candidate
 
-The user built and booted a Debian 13 amd64 live image in BIOS mode on Wayland. Seven automated checks passed in the supplied screenshot. The test reported 32 MiB of identical work. Average single-core use was about 99% normally and 25% in quota mode. The Windows ISO digest matched the build output.
+The source, tests, build helper and packaging are ready. Local verification covers Windows offscreen Qt 6 via PySide6 Essentials, simulated Linux counters, real portable worker processes and the Node panel model. The transfer test uses a simulated SSH transport and a small fixture. The live image uses Debian PyQt6.
 
-SHA-256 of the reference ISO:
-e853e8b186b212781d3b7142678a3e1d026a88e4f8fb080a719546c12f64a591
+VirtualBox management denied access and the existing SSH port was unavailable during development. The Windows Git Bash runtime could not initialize, so Debian shell validation remains in the build pipeline. No Phase 3 ISO build, BIOS or UEFI boot, live cgroup verification or real dock test is claimed.
 
-The screenshots did not establish UEFI behavior, appearance, or persistence of user preferences across logouts.
+## Previous evidence
 
-## 0.2.0 desktop candidate
-
-Source implementation and portable tests are available. The local Windows run passed 21 Python tests and the JavaScript panel simulation. The Qt window, actual Plasma layout, session splash, Debian build, ISO checks and VM boots still require Linux verification. The build script performs the Qt and shell checks before creating an image.
+Phase 1 booted in BIOS mode with seven automated checks. Phase 2 built successfully and booted Plasma on Wayland in BIOS mode. The supplied verification screenshot shows ten passing automated checks. Screenshots confirm the Afterglow wallpaper, top panel and Home window. A blank dock pin and “Unknown application folder” notification prompted the separate launcher URL change. Retain 0.2.0 for comparison.

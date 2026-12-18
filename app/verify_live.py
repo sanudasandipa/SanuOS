@@ -28,6 +28,8 @@ def main():
                "session": os.environ.get("XDG_SESSION_TYPE", "unknown"),
                "manual_review": ["Visible wallpaper", "Visible centered dock and top status panel",
                                  "Launch Home, Project Pulse and System Information",
+                                 "Check each dock pin and watch for an unknown application error",
+                                 "Pause the charts, filter processes and export both reports",
                                  "Try light and dark modes and a second login"]}
     checks = {
         "live_boot": "boot=live" in Path("/proc/cmdline").read_text().split(),
@@ -39,28 +41,32 @@ def main():
         "launchers": all(Path(f"/usr/share/applications/sanuos-{app}.desktop").is_file()
                          for app in ("info", "pulse", "home")),
     }
-    checks["phase2_release"] = checks["release"] and "0.2.0" in Path("/etc/sanuos-release").read_text()
+    checks["phase3_release"] = checks["release"] and "0.3.0" in Path("/etc/sanuos-release").read_text()
     checks["wallpaper_file"] = Path("/usr/share/wallpapers/SanuOS/Afterglow.png").is_file()
     results["layout_request_sent"] = (config / "sanuos/.layout-sent").exists()
+    for tool in ("home", "info", "pulse"):
+        try:
+            test = subprocess.run([sys.executable, f"/opt/sanuos/{tool}.py", "--smoke"],
+                                  capture_output=True, text=True, timeout=20)
+            checks[tool + "_qt"] = test.returncode == 0
+            if test.returncode:
+                results[tool + "_error"] = test.stderr[-500:]
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            checks[tool + "_qt"] = False
+            results[tool + "_error"] = str(exc)
     try:
-        test = subprocess.run([sys.executable, "/opt/sanuos/home.py", "--smoke"],
-                              capture_output=True, text=True, timeout=20)
-        checks["home_qt"] = test.returncode == 0
-        if test.returncode:
-            results["home_error"] = test.stderr[-500:]
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        results["home_error"] = str(exc)
-        checks["home_qt"] = False
-    try:
-        import tkinter
-        window = tkinter.Tk()
-        window.withdraw()
-        window.update_idletasks()
-        window.destroy()
-        checks["tk_display"] = True
+        import metrics
+        import time
+        source = metrics.Sampler()
+        source.sample()
+        time.sleep(.4)
+        snapshot = source.sample()
+        checks["resources"] = all(snapshot[k] is not None for k in
+                                  ("cpu", "memory", "disk", "uptime_s"))
+        checks["processes"] = any(pid == os.getpid() for pid, *_ in metrics.processes())
     except Exception as exc:
-        checks["tk_display"] = False
-        results["display_error"] = str(exc)
+        checks["resources"] = checks["processes"] = False
+        results["monitor_error"] = str(exc)
     try:
         results["runs"] = compare(runner.run(None, False), runner.run(None, True))
         checks["kernel_quota_and_same_work"] = True

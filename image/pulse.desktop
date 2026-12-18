@@ -2,6 +2,8 @@
 Type=Application
 Name=Project Pulse
 Comment=Compare CPU profiles and track changes to source files
+Keywords=Benchmark;CPU;Quota;Scan;Compare;
+StartupWMClass=sanuos-pulse
 Exec=/usr/bin/python3 /opt/sanuos/pulse.py
 Icon=sanuos-pulse
 Terminal=false

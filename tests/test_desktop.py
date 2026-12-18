@@ -76,8 +76,8 @@ class DesktopTests(unittest.TestCase):
         self.assertIn("Afterglow.png", (tree/"usr/share/sddm/themes/breeze/theme.conf.user").read_text())
 
     def test_splash_and_iso_version(self):
-        self.assertEqual(build.IMAGE_NAME, "SanuOS-Developer-0.2.0-amd64.iso")
-        self.assertIn("SANUOS_02", build.CONFIG)
+        self.assertEqual(build.IMAGE_NAME, "SanuOS-Developer-0.3.0-amd64.iso")
+        self.assertIn("SANUOS_03", build.CONFIG)
         pkgs = (BASE/"image/packages.txt").read_text().splitlines()
         for pkg in ("libglib2.0-bin","python3-pyqt6","kde-plasma-desktop"):
             self.assertIn(pkg, pkgs)

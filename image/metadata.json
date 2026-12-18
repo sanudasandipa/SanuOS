@@ -3,7 +3,7 @@
   "KPlugin": {
     "Id": "org.sanuos.afterglow",
     "Name": "SanuOS Afterglow",
-    "Version": "0.2.0",
+    "Version": "0.3.0",
     "Description": "Mountain dawn session splash for SanuOS"
   },
   "X-Plasma-APIVersion": "2"

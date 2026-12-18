@@ -21,6 +21,7 @@
     var moved = dock.addWidget(task);
     if (moved) task = moved;
     task.currentConfigGroup = ["General"];
+    // Pass separate launchers to the live Plasma widget, not one joined URL.
     task.writeConfig("launchers", [
         "applications:sanuos-home.desktop",
         "applications:org.kde.dolphin.desktop",
@@ -29,7 +30,7 @@
         "applications:sanuos-pulse.desktop",
         "applications:sanuos-info.desktop",
         "applications:systemsettings.desktop"
-    ].join(","));
+    ]);
     task.reloadConfig();
     var spacer = top.addWidget("org.kde.plasma.panelspacer");
     if (spacer) spacer.index = pos;

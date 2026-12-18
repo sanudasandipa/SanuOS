@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=System Information
-Comment=View system and SanuOS version information
+Comment=Monitor CPU, memory, processes, network and disk usage
+Keywords=CPU;Memory;Processes;Network;Resources;Monitor;
+StartupWMClass=sanuos-info
 Exec=/usr/bin/python3 /opt/sanuos/info.py
 Icon=sanuos-info
 Terminal=false

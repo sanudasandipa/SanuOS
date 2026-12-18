@@ -3,12 +3,16 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PyQt6.QtCore import Qt, QEvent, QSize, QTimer, QRectF
-from PyQt6.QtGui import (QColor, QIcon, QKeySequence, QLinearGradient, QPainter,
-                         QPainterPath, QPixmap, QShortcut)
-from PyQt6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QLineEdit,
-                             QListWidget, QListWidgetItem, QPushButton, QVBoxLayout, QWidget)
 import home_model as model
+from qt import C, G, W
+from ui import VERSION
+Qt, QEvent, QSize, QTimer, QRectF = C.Qt, C.QEvent, C.QSize, C.QTimer, C.QRectF
+QColor, QIcon, QKeySequence = G.QColor, G.QIcon, G.QKeySequence
+QLinearGradient, QPainter, QPainterPath = G.QLinearGradient, G.QPainter, G.QPainterPath
+QPixmap, QShortcut = G.QPixmap, G.QShortcut
+QApplication, QFrame, QHBoxLayout, QLabel = W.QApplication, W.QFrame, W.QHBoxLayout, W.QLabel
+QLineEdit, QListWidget, QListWidgetItem = W.QLineEdit, W.QListWidget, W.QListWidgetItem
+QPushButton, QVBoxLayout, QWidget = W.QPushButton, W.QVBoxLayout, W.QWidget
 
 HERE = Path(__file__).resolve().parent
 PHOTO = model.WALL if model.WALL.exists() else HERE.parent/"image/Afterglow.png"
@@ -25,7 +29,7 @@ class Banner(QFrame):
         title = QLabel("SanuOS")
         title.setStyleSheet("color:#ffffff; font-size:32px; font-weight:700;")
         layout.addWidget(title)
-        edition = QLabel("DEVELOPER EDITION    /    0.2.0")
+        edition = QLabel("DEVELOPER EDITION    /    " + VERSION)
         edition.setStyleSheet("color:#b8f5d6; font-size:11px; letter-spacing:1px; font-weight:600;")
         layout.addWidget(edition)
 
@@ -53,12 +57,17 @@ class Home(QWidget):
         super().__init__()
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setWindowTitle("SanuOS Home")
-        self.setWindowIcon(QIcon.fromTheme("sanuos-home"))
+        self.setWindowIcon(QIcon.fromTheme("sanuos-home", QIcon(str(HERE.parent / "image/sanuos-home.svg"))))
         self.setMinimumSize(480, 340)
         space = QApplication.primaryScreen().availableGeometry()
         self.resize(min(670, space.width()-40), min(594, space.height()-70))
         self.banner = Banner()
         self.apps = model.applications()
+        if sys.platform == "win32":
+            self.apps = [model.Entry(title, str(HERE.parent / "image" / f"sanuos-{name}.svg"), hint,
+                         (sys.executable, str(HERE / (name + ".py"))))
+                         for title, name, hint in (("Project Pulse", "pulse", "Compare local CPU profiles"),
+                                                   ("System Information", "info", "View system resources"))]
         self.settings = model.controls()
         self.tabs = []
         self.row_items = []
@@ -141,7 +150,8 @@ class Home(QWidget):
         self.row_items = model.search(self.settings if self.page else self.apps, self.query.text())
         self.results.clear()
         for entry in self.row_items:
-            icon = QIcon.fromTheme(entry.icon, QIcon.fromTheme("application-x-executable"))
+            icon = (QIcon(entry.icon) if Path(entry.icon).is_absolute() else
+                    QIcon.fromTheme(entry.icon, QIcon.fromTheme("application-x-executable")))
             item = QListWidgetItem(icon, "  " + entry.name + "     ·     " + entry.hint)
             item.setSizeHint(QSize(1, 46))
             item.setToolTip(entry.hint)
@@ -171,6 +181,9 @@ class Home(QWidget):
             return
         item = self.row_items[row]
         try:
+            if sys.platform == "win32" and self.page:
+                self.status.setText("Desktop controls are available in the SanuOS Plasma session.")
+                return
             if item.command[0].startswith("/usr/bin/plasma-apply-"):
                 result = subprocess.run(item.command, capture_output=True, text=True, timeout=6)
                 if result.returncode:

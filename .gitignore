@@ -5,4 +5,5 @@ __pycache__/
 .venv/
 dist/
 phase2-report-*.json
-sanuos-home.png
+sanuos-*.png
+phase3-report-*.json

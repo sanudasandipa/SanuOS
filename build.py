@@ -10,7 +10,7 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 IMAGE_NAME = f"SanuOS-Developer-{VERSION}-amd64.iso"
 
 BASE = Path(__file__).resolve().parent
@@ -19,7 +19,7 @@ CONFIG = ["lb", "config", "--distribution", "trixie", "--architecture", "amd64",
           "--chroot-squashfs-compression-level", "5",
           "--binary-image", "iso-hybrid", "--debian-installer", "none",
           "--archive-areas", "main", "--iso-application", "SanuOS Developer Live",
-          "--iso-volume", "SANUOS_02", "--iso-publisher", "SanuOS personal project",
+          "--iso-volume", "SANUOS_03", "--iso-publisher", "SanuOS personal project",
           "--bootappend-live", "boot=live components hostname=sanuos locales=en_US.UTF-8 "
                                "keyboard-layouts=us timezone=Asia/Colombo"]
 
@@ -31,7 +31,8 @@ def stage(config):
     tree = config / "includes.chroot"
     app = tree / "opt/sanuos"
     app.mkdir(parents=True, exist_ok=True)
-    for name in ("pulse.py", "worker.py", "runner.py", "info.py", "verify_live.py", "home.py", "home_model.py"):
+    for name in ("pulse.py", "worker.py", "runner.py", "info.py", "verify_live.py", "home.py", "home_model.py",
+                 "metrics.py", "ui.py", "qt.py", "session.py"):
         shutil.copyfile(BASE / "app" / name, app / name)
     apps = tree / "usr/share/applications"
     apps.mkdir(parents=True, exist_ok=True)
@@ -84,7 +85,7 @@ def stage(config):
     dropin = tree / "etc/systemd/system/user@.service.d"
     dropin.mkdir(parents=True, exist_ok=True)
     (dropin / "60-sanuos.conf").write_text("[Service]\nDelegate=cpu memory pids\n")
-    (tree / "etc/sanuos-release").write_text("SanuOS Developer Edition 0.2.0 / Debian 13 / amd64\n")
+    (tree / "etc/sanuos-release").write_text(f"SanuOS Developer Edition {VERSION} / Debian 13 / amd64\n")
 
 
 def main():

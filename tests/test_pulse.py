@@ -74,7 +74,7 @@ class TestPulse(unittest.TestCase):
             self.assertEqual(script.stat().st_mode & 0o777, 0o755)
         self.assertTrue((tree / "usr/share/applications/sanuos-pulse.desktop").is_file())
         self.assertTrue((tree / "usr/share/applications/sanuos-info.desktop").is_file())
-        self.assertIn("python3-tk", (self.root / "package-lists/sanuos.list.chroot").read_text())
+        self.assertNotIn("python3-tk", (self.root / "package-lists/sanuos.list.chroot").read_text())
         self.assertIn("kde-plasma-desktop", (self.root / "package-lists/sanuos.list.chroot").read_text())
         self.assertNotIn("xfce4", (self.root / "package-lists/sanuos.list.chroot").read_text())
 
@@ -87,22 +87,23 @@ class TestPulse(unittest.TestCase):
 
     def test_window_and_worker(self):
         import pulse
-        root = pulse.tk.Tk()
-        root.withdraw()
-        self.addCleanup(root.destroy)
-        app = pulse.Pulse(root)
+        from qt import W
+        qt = W.QApplication.instance() or W.QApplication([])
+        self.addCleanup(qt.processEvents)
+        app = pulse.Pulse()
+        self.addCleanup(app.close)
         (self.root / "hello.py").write_text("one")
         app.select(self.root)
         for version in ["one", "two"]:
             (self.root / "hello.py").write_text(version)
-            app.controls[2].invoke()
+            app.normal.click()
             end = time.monotonic() + 10
             while app.busy and time.monotonic() < end:
-                root.update()
+                qt.processEvents()
                 time.sleep(.02)
             self.assertFalse(app.busy)
-            self.assertEqual(app.status["text"], "Finished")
-        self.assertIn("Edited  hello.py", app.log.get("1.0", "end"))
+            self.assertEqual(app.status.text(), "Finished")
+        self.assertIn("Edited  hello.py", app.log.toPlainText())
 
     def test_identical_work(self):
         a = worker.scan()

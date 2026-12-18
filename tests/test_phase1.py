@@ -10,7 +10,7 @@ BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(BASE / "app"))
 import build
-import phase2
+import phase3
 import verify_live
 
 
@@ -28,19 +28,19 @@ class TestPhaseOne(unittest.TestCase):
         (self.root / "SHA256SUMS").write_text(f"{digest}  {iso.name}\n")
         (self.root / "build-manifest.json").write_text(json.dumps({
             "image": iso.name, "iso_bytes": len(content), "sha256": digest}))
-        self.assertEqual(phase2.verify_files(self.root), iso)
+        self.assertEqual(phase3.verify_files(self.root), iso)
         iso.write_bytes(b"broken")
         with self.assertRaises(ValueError):
-            phase2.verify_files(self.root)
+            phase3.verify_files(self.root)
 
     def test_boot_catalog_parser(self):
         listing = "'/live/vmlinuz-6.12-amd64'\n'/live/initrd.img-6.12-amd64'\n'/live/filesystem.squashfs'"
         catalog = "El Torito boot img :   1  BIOS  y  none\nEl Torito boot img :   2  UEFI  y  none"
-        self.assertEqual(phase2.inspect_layout(listing, catalog), ["BIOS", "UEFI"])
+        self.assertEqual(phase3.inspect_layout(listing, catalog), ["BIOS", "UEFI"])
         with self.assertRaises(ValueError):
-            phase2.inspect_layout(listing, "")
+            phase3.inspect_layout(listing, "")
         with self.assertRaises(ValueError):
-            phase2.inspect_layout(listing.replace("initrd", "missing"), catalog)
+            phase3.inspect_layout(listing.replace("initrd", "missing"), catalog)
 
     def test_require_actual_quota_mode_and_matching_results(self):
         a = dict(mode="normal", size=32 * 1024**2, packed=2, elapsed=1, cpu=1, fingerprint="abc")
