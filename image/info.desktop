@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=System Information
+Comment=View system and SanuOS version information
+Exec=/usr/bin/python3 /opt/sanuos/info.py
+Icon=computer
+Terminal=false
+Categories=System;Settings;

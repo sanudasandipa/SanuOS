@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <defs>
+    <linearGradient id="base" x2="1" y2="1"><stop stop-color="#102e2c"/><stop offset="1" stop-color="#163f42"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#b9f586" stop-opacity=".17"/><stop offset="1" stop-color="#b9f586" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#base)" d="M0 0h3840v2160H0z"/>
+  <circle cx="2740" cy="1040" r="1120" fill="url(#light)"/>
+  <g fill="none" stroke="#b9f586" stroke-opacity=".11" stroke-width="3">
+    <path d="M1840 2160 3840 160M2070 2160 3840 380M2310 2160 3840 610M2560 2160 3840 850M2820 2160 3840 1110M3090 2160 3840 1390"/>
+    <path d="M2050 0 3840 1790M2400 0 3840 1440M2760 0 3840 1080M3120 0 3840 720M3480 0 3840 360"/>
+  </g>
+  <g transform="translate(2750 820)">
+    <path d="M0 180 130 0h290l-120 145H150l-45 75H0Z" fill="#b9f586"/>
+    <path d="M430 250 300 430H10l120-145h150l45-75h105Z" fill="#fff"/>
+  </g>
+  <text x="2750" y="1450" fill="#fff" font-family="sans-serif" font-size="118" font-weight="600" letter-spacing="4">SANUOS</text>
+  <text x="2760" y="1530" fill="#b9f586" font-family="sans-serif" font-size="34" letter-spacing="8">DEVELOPER EDITION</text>
+</svg>
