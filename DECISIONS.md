@@ -16,6 +16,10 @@ Limit only the separate Quiet worker with a transient systemd user scope and a v
 
 Use a single stock-panel guard and separate Plasma launcher URLs. Preserve the original menu and first-login marker. Monitor through read-only system interfaces and export only aggregate data at the user's request. Do not run project code or start a monitoring daemon.
 
+## Workspace data
+
+A local SQLite database stores unique absolute folder paths and versioned boards. Conflicting edits are rejected. Only an explicit export writes a portable JSON file. Import validates field types and size and asks for a folder. Template files are created exclusively inside new directories. Tool launches use fixed argument lists.
+
 ## Builder
 
-Use the existing local Debian VM and SSH forwarding. The Windows helper creates a fresh directory and verifies the downloaded image. Test bootability separately. No Git push, host reconfiguration, disk cleanup or automatic VM shutdown is performed.
+Use the existing local Debian VM and SSH forwarding. The Windows helper creates a fresh directory and verifies the downloaded image. Retry mode downloads the existing result by ID. The builder moves the new ISO into dist using a hard link followed by unlink, with a copy and hash check across filesystems. Temporary live-build trees are preserved for inspection. Test bootability separately. No Git push, host reconfiguration, disk cleanup or automatic VM shutdown is performed.

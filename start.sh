@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run from the fresh Phase 3 folder on the Debian builder.
+# Run from the fresh Phase 4 folder on the Debian builder.
 set -eu
 cd "$(dirname "$0")"
 if [ "$(id -u)" -eq 0 ]; then
@@ -24,4 +24,4 @@ if [ "$(df -Pk /var/tmp | awk 'END {print $4}')" -lt 20971520 ]; then
 fi
 sudo apt-get update
 sudo apt-get install -y live-build debootstrap xorriso squashfs-tools python3 python3-pyqt6 xvfb xauth nodejs
-exec /usr/bin/python3 phase3.py
+exec /usr/bin/python3 phase4.py

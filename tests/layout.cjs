@@ -39,6 +39,7 @@ const pins = tasks.options.launchers;
 assert.ok(Array.isArray(pins), "Plasma must receive an array of separate application URLs");
 assert.deepEqual(Array.from(pins), [
   "applications:sanuos-home.desktop",
+  "applications:sanuos-workspace.desktop",
   "applications:org.kde.dolphin.desktop",
   "applications:org.kde.konsole.desktop",
   "applications:firefox-esr.desktop",

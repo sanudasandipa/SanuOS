@@ -46,7 +46,7 @@ class BuilderBridge(TestCase):
         self.assertEqual(iso.name, build.IMAGE_NAME)
         with zipfile.ZipFile(iso.parent / "source.zip") as archive:
             files = archive.namelist()
-            for required in ("app/qt.py", "image/Afterglow.png", "phase3.py", "transfer.py",
+            for required in ("app/qt.py", "image/Afterglow.png", "phase4.py", "transfer.py",
                              "tests/layout.cjs", "tests/test_transfer.py", "start.sh"):
                 self.assertIn(required, files)
             self.assertFalse(any(n.startswith((".git", "dist", "/")) for n in files))

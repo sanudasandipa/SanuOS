@@ -1,4 +1,5 @@
 """Build a live ISO on a disposable Debian 13 amd64 VM. Run as root there only."""
+import errno
 import hashlib
 import json
 import os
@@ -10,7 +11,7 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 IMAGE_NAME = f"SanuOS-Developer-{VERSION}-amd64.iso"
 
 BASE = Path(__file__).resolve().parent
@@ -19,7 +20,7 @@ CONFIG = ["lb", "config", "--distribution", "trixie", "--architecture", "amd64",
           "--chroot-squashfs-compression-level", "5",
           "--binary-image", "iso-hybrid", "--debian-installer", "none",
           "--archive-areas", "main", "--iso-application", "SanuOS Developer Live",
-          "--iso-volume", "SANUOS_03", "--iso-publisher", "SanuOS personal project",
+          "--iso-volume", "SANUOS_04", "--iso-publisher", "SanuOS personal project",
           "--bootappend-live", "boot=live components hostname=sanuos locales=en_US.UTF-8 "
                                "keyboard-layouts=us timezone=Asia/Colombo"]
 
@@ -32,13 +33,14 @@ def stage(config):
     app = tree / "opt/sanuos"
     app.mkdir(parents=True, exist_ok=True)
     for name in ("pulse.py", "worker.py", "runner.py", "info.py", "verify_live.py", "home.py", "home_model.py",
-                 "metrics.py", "ui.py", "qt.py", "session.py"):
+                 "metrics.py", "ui.py", "qt.py", "session.py", "projects.py", "workspace.py"):
         shutil.copyfile(BASE / "app" / name, app / name)
     apps = tree / "usr/share/applications"
     apps.mkdir(parents=True, exist_ok=True)
     for entry, name in (("pulse.desktop", "sanuos-pulse.desktop"),
                         ("info.desktop", "sanuos-info.desktop"),
-                        ("home.desktop", "sanuos-home.desktop")):
+                        ("home.desktop", "sanuos-home.desktop"),
+                        ("workspace.desktop", "sanuos-workspace.desktop")):
         shutil.copyfile(BASE / "image" / entry, apps / name)
     wallpaper = tree / "usr/share/wallpapers/SanuOS"
     wallpaper.mkdir(parents=True, exist_ok=True)
@@ -47,7 +49,7 @@ def stage(config):
     shutil.copyfile(BASE / "image/layout.js", app / "layout.js")
     icons = tree / "usr/share/icons/hicolor/scalable/apps"
     icons.mkdir(parents=True, exist_ok=True)
-    for name in ("home", "info", "pulse"):
+    for name in ("home", "info", "pulse", "workspace"):
         filename = f"sanuos-{name}.svg"
         shutil.copyfile(BASE / "image" / filename, icons / filename)
     splash = tree / "usr/share/plasma/look-and-feel/org.sanuos.afterglow"
@@ -88,6 +90,23 @@ def stage(config):
     (tree / "etc/sanuos-release").write_text(f"SanuOS Developer Edition {VERSION} / Debian 13 / amd64\n")
 
 
+def publish_iso(source, destination):
+    """Move only the newly generated image, without replacing earlier output."""
+    if source.is_symlink() or not source.is_file() or not source.stat().st_size:
+        raise ValueError("Expected a non-empty regular ISO")
+    try:
+        os.link(source, destination)
+    except OSError as exc:
+        if exc.errno not in (errno.EXDEV, errno.EOPNOTSUPP, errno.EPERM, errno.EACCES):
+            raise
+        with source.open("rb") as src, destination.open("xb") as dst:
+            shutil.copyfileobj(src, dst, length=1024*1024)
+        with source.open("rb") as src, destination.open("rb") as dst:
+            if hashlib.file_digest(src, "sha256").digest() != hashlib.file_digest(dst, "sha256").digest():
+                raise ValueError("Image copy failed validation. Original retained.")
+    source.unlink()
+
+
 def main():
     if sys.platform != "linux" or os.geteuid() != 0:
         sys.exit("Use sudo python3 build.py in a disposable Debian 13 amd64 VM.")
@@ -114,7 +133,7 @@ def main():
         sys.exit(f"Expected one ISO, found {len(images)}. Inspect {work}")
     built_iso = images[0]
     iso = output / IMAGE_NAME
-    shutil.copy2(built_iso, iso)
+    publish_iso(built_iso, iso)
     with iso.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     (output / "SHA256SUMS").write_text(f"{digest}  {iso.name}\n", encoding="utf-8")

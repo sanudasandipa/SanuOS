@@ -19,7 +19,7 @@ def values(row):
 
 
 class Pulse(ui.Window):
-    def __init__(self):
+    def __init__(self, folder=None):
         super().__init__("pulse", "Project Pulse",
                          "Scan local source files and compare CPU use. Project code is never executed.")
         self.export.setToolTip("Save up to 50 complete runs without filenames, paths or fingerprints.")
@@ -59,7 +59,7 @@ class Pulse(ui.Window):
         self.history.setAccessibleName("Run history")
         self.history.setMinimumHeight(170)
         page.addWidget(self.history, 1)
-        self.select(None)
+        self.select(folder)
 
     @property
     def busy(self):
@@ -187,4 +187,12 @@ class Pulse(ui.Window):
 
 
 if __name__ == "__main__":
-    sys.exit(ui.main(Pulse, "pulse"))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--folder", type=Path)
+    parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--capture", action="store_true")
+    opts = parser.parse_args()
+    if opts.folder is not None and not opts.folder.is_dir():
+        parser.error("Project directory is unavailable.")
+    sys.exit(ui.main(lambda: Pulse(opts.folder), "pulse"))

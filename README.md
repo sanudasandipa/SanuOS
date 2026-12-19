@@ -1,8 +1,16 @@
-# SanuOS Developer Edition 0.3.0
+# SanuOS Developer Edition 0.4.0
 
-A Debian 13 live desktop for amd64 with KDE Plasma 6, Afterglow artwork and three Qt 6 applications. Phase 3 focuses on resource monitoring and project analysis. This is a source release candidate. Keep the boot-tested 0.2.0 ISO for rollback.
+A Debian 13 live desktop for amd64 with KDE Plasma 6, Afterglow artwork and four Qt 6 applications. Phase 4 adds a local project catalog and task boards. This is a source release candidate. Keep the previous 0.3.0 ISO for rollback.
 
 **[Build and boot instructions](NEXT_STEPS.md)** · [Verification checklist](TASKS.md) · [Known issues](KNOWN_ISSUES.md)
+
+## Start a project
+
+Choose **SanuOS Workspaces** in Home or on the dock. Press Ctrl+N to create a Python, web or empty project in a new directory. Ctrl+O registers an existing folder. Ctrl+K searches paths and project names. Pin frequent projects and reconnect renamed directories with Locate.
+
+The project view detects common development files. Open Dolphin or Konsole in the selected folder, open a recognized entry file in Kate, or open Project Pulse with the folder selected. Run scans explicitly. Mark tasks with Space and switch to Notes for longer text. Forget removes the board from the local catalog and keeps the source folder intact.
+
+**Live session warning** — The board autosaves to SQLite under the user's data directory. A normal live reboot loses changes. Keep the project folder on persistent storage and save Export board there too. JSON includes your notes, tasks and pin state in plain text. Import board asks you to associate the data with an unlisted project folder. Board export excludes source files. Avoid writing secrets in the notes.
 
 ## Desktop tools
 
@@ -26,7 +34,7 @@ Debian uses python3-pyqt6. Windows previews accept PyQt6 or PySide6 Essentials w
 xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -v
 node tests/layout.cjs
 sh -n start.sh && sh -n image/first-login.sh
-for tool in home info pulse; do
+for tool in home info pulse workspace; do
     xvfb-run -a /usr/bin/python3 app/$tool.py --smoke --capture || exit 1
 done
 ```

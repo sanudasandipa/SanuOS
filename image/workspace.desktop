@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SanuOS Workspaces
+Comment=Create projects, plan tasks and open developer tools
+Exec=/usr/bin/python3 /opt/sanuos/workspace.py
+Icon=sanuos-workspace
+StartupWMClass=sanuos-workspace
+Terminal=false
+Categories=Development;Utility;
+Keywords=Project;Workspace;Tasks;Notes;Python;Web;Git;

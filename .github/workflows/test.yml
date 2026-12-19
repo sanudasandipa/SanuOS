@@ -12,5 +12,6 @@ jobs:
       - run: xvfb-run -a /usr/bin/python3 app/home.py --smoke
       - run: xvfb-run -a /usr/bin/python3 app/info.py --smoke
       - run: xvfb-run -a /usr/bin/python3 app/pulse.py --smoke
+      - run: xvfb-run -a /usr/bin/python3 app/workspace.py --smoke
       - run: node tests/layout.cjs
       - run: sh -n image/first-login.sh && sh -n start.sh

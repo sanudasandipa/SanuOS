@@ -28,6 +28,7 @@ def main():
                "session": os.environ.get("XDG_SESSION_TYPE", "unknown"),
                "manual_review": ["Visible wallpaper", "Visible centered dock and top status panel",
                                  "Launch Home, Project Pulse and System Information",
+                                 "Open Workspaces, create a sample and open it in Pulse",
                                  "Check each dock pin and watch for an unknown application error",
                                  "Pause the charts, filter processes and export both reports",
                                  "Try light and dark modes and a second login"]}
@@ -39,12 +40,12 @@ def main():
                                      stdout=subprocess.DEVNULL).returncode == 0,
         "first_login_marker": (config / "sanuos/.defaults-applied").is_file(),
         "launchers": all(Path(f"/usr/share/applications/sanuos-{app}.desktop").is_file()
-                         for app in ("info", "pulse", "home")),
+                         for app in ("info", "pulse", "home", "workspace")),
     }
-    checks["phase3_release"] = checks["release"] and "0.3.0" in Path("/etc/sanuos-release").read_text()
+    checks["phase4_release"] = checks["release"] and "0.4.0" in Path("/etc/sanuos-release").read_text()
     checks["wallpaper_file"] = Path("/usr/share/wallpapers/SanuOS/Afterglow.png").is_file()
     results["layout_request_sent"] = (config / "sanuos/.layout-sent").exists()
-    for tool in ("home", "info", "pulse"):
+    for tool in ("home", "info", "pulse", "workspace"):
         try:
             test = subprocess.run([sys.executable, f"/opt/sanuos/{tool}.py", "--smoke"],
                                   capture_output=True, text=True, timeout=20)
@@ -73,6 +74,22 @@ def main():
     except Exception as exc:
         checks["kernel_quota_and_same_work"] = False
         results["quota_error"] = str(exc)
+    try:
+        import tempfile
+        import projects
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = projects.create(tmp, "SanuOS trial", "Python")
+            db = projects.Catalog(Path(tmp) / "catalog.db")
+            try:
+                db.add(folder)
+                checks["workspace_catalog"] = db.entries()[0][1] == folder.resolve()
+                checks["workspace_tools"] = all(Path(args[0]).is_file()
+                                                for args in projects.actions(folder).values())
+            finally:
+                db.db.close()
+    except Exception as exc:
+        checks["workspace_catalog"] = checks["workspace_tools"] = False
+        results["workspace_error"] = str(exc)
     results["checks"] = checks
     print(json.dumps(results, indent=2))
     return 0 if all(checks.values()) else 1

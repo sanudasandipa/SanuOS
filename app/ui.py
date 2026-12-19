@@ -5,7 +5,7 @@ import sys
 
 from qt import C, G, W
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 Qt = C.Qt
 
 
@@ -133,7 +133,7 @@ class Window(W.QWidget):
           QPushButton:hover,QTabBar::tab:hover {{background:{hover};}}
           QPushButton#primary,QTabBar::tab:selected {{background:#9ceac6;color:#092d28;
               border-color:#9ceac6;font-weight:600;}}
-          QPushButton:disabled,QPushButton#primary:disabled {{color:{muted};background:{bg};border-color:{edge};}}
+          QPushButton:disabled,QPushButton#primary:disabled {{color:{'#7b9795' if self.dark else '#667976'};background:{bg};border-color:{edge};}}
           QPushButton:focus,QLineEdit:focus,QTableWidget:focus,QTabBar::tab:selected:focus {{
               border:2px solid #35aa88; padding:7px 11px;}}
           QLineEdit,QPlainTextEdit {{padding:8px; selection-background-color:#216852;selection-color:white;}}
@@ -149,7 +149,7 @@ class Window(W.QWidget):
             return
         payload = {"version": VERSION, "tool": self.name,
                    "exported_utc": datetime.now(timezone.utc).isoformat(), **self.report()}
-        data = (json.dumps(payload, indent=2, allow_nan=False) + "\n").encode()
+        data = (json.dumps(payload, indent=2, allow_nan=False, ensure_ascii=False) + "\n").encode()
         target = C.QSaveFile(path)
         if (not target.open(C.QIODevice.OpenModeFlag.WriteOnly)
                 or target.write(data) != len(data) or not target.commit()):

@@ -6,7 +6,7 @@ import shutil
 
 APPS = Path("/usr/share/applications")
 WALL = Path("/usr/share/wallpapers/SanuOS/Afterglow.png")
-FAVORITES = ("sanuos-pulse", "sanuos-info", "org.kde.konsole", "org.kde.dolphin",
+FAVORITES = ("sanuos-workspace", "sanuos-pulse", "sanuos-info", "org.kde.konsole", "org.kde.dolphin",
              "firefox-esr", "systemsettings", "org.kde.kate")
 
 

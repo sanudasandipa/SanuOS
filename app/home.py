@@ -66,7 +66,8 @@ class Home(QWidget):
         if sys.platform == "win32":
             self.apps = [model.Entry(title, str(HERE.parent / "image" / f"sanuos-{name}.svg"), hint,
                          (sys.executable, str(HERE / (name + ".py"))))
-                         for title, name, hint in (("Project Pulse", "pulse", "Compare local CPU profiles"),
+                         for title, name, hint in (("SanuOS Workspaces", "workspace", "Create projects and plan tasks"),
+                                                   ("Project Pulse", "pulse", "Compare local CPU profiles"),
                                                    ("System Information", "info", "View system resources"))]
         self.settings = model.controls()
         self.tabs = []

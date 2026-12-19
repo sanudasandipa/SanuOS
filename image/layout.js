@@ -24,6 +24,7 @@
     // Pass separate launchers to the live Plasma widget, not one joined URL.
     task.writeConfig("launchers", [
         "applications:sanuos-home.desktop",
+        "applications:sanuos-workspace.desktop",
         "applications:org.kde.dolphin.desktop",
         "applications:org.kde.konsole.desktop",
         "applications:firefox-esr.desktop",

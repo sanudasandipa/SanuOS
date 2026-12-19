@@ -130,7 +130,7 @@ class SessionTests(Fixture):
         self.assertEqual(build.VERSION, ui.VERSION)
         for path in (BASE / "app").glob("*.py"):
             self.assertEqual((tree / "opt/sanuos" / path.name).read_bytes(), path.read_bytes())
-        self.assertIn("phase3.py", (BASE / "start.sh").read_text())
+        self.assertIn("phase4.py", (BASE / "start.sh").read_text())
         self.assertNotIn("python3-tk", (BASE / "start.sh").read_text())
 
 
